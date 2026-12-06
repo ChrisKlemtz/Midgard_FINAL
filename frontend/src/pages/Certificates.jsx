@@ -13,35 +13,10 @@ export default function Certificates() {
   const [certificates, setCertificates] = useState([]);
   const [loading, setLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("Alle");
-  const [expandedCard, setExpandedCard] = useState(null);
 
   useEffect(() => {
     loadCertificates();
   }, []);
-
-  // Schließe expandierte Karte beim Scrollen
-  useEffect(() => {
-    const handleScroll = () => {
-      if (expandedCard !== null) {
-        setExpandedCard(null);
-      }
-    };
-
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [expandedCard]);
-
-  // Schließe expandierte Karte bei Klick außerhalb
-  useEffect(() => {
-    const handleClickOutside = (e) => {
-      if (expandedCard !== null && !e.target.closest(".hygiene-card")) {
-        setExpandedCard(null);
-      }
-    };
-
-    document.addEventListener("click", handleClickOutside);
-    return () => document.removeEventListener("click", handleClickOutside);
-  }, [expandedCard]);
 
   async function loadCertificates() {
     try {
@@ -352,18 +327,16 @@ export default function Certificates() {
           ].map((card) => (
             <motion.div
               key={card.id}
-              className={`hygiene-card ${expandedCard === card.id ? "expanded" : ""}`}
+              className="hygiene-card"
               style={{
                 background: "#1b1816",
                 padding: 30,
                 borderRadius: 12,
                 textAlign: "center",
-                cursor: "pointer",
                 position: "relative",
                 overflow: "hidden",
               }}
               variants={staggerItem}
-              onClick={() => setExpandedCard(expandedCard === card.id ? null : card.id)}
             >
               <div
                 className="card-icon"
@@ -371,7 +344,8 @@ export default function Certificates() {
               >
                 <img
                   src={card.icon}
-                  alt={card.alt}
+                  alt=""
+                  aria-hidden="true"
                   style={{
                     width: 48,
                     height: 48,

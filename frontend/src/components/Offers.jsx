@@ -206,7 +206,7 @@ export default function Offers() {
           backgroundSize: "200% 200%",
           animation: "goldShimmer 3s linear infinite",
           borderRadius: 6,
-          fontSize: 11,
+          fontSize: 12,
           fontWeight: 700,
           textTransform: "uppercase",
           letterSpacing: 1,
@@ -430,7 +430,7 @@ export default function Offers() {
             borderRadius: 16,
             textAlign: "center",
             maxWidth: 800,
-            margin: "60px auto 0",
+            margin: isMobile ? "24px auto 0" : "60px auto 0",
           }}
           initial="hidden"
           whileInView="visible"

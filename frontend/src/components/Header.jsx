@@ -11,20 +11,17 @@ export default function Header() {
     setMobileMenuOpen(false);
   }, [location]);
 
-  // Verhindere Body-Scroll wenn Mobile-Menü offen ist
+  // Verhindere Seiten-Scroll wenn Mobile-Menü offen ist
   useEffect(() => {
-    if (mobileMenuOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "unset";
-    }
+    const root = document.documentElement;
+    root.style.overflow = mobileMenuOpen ? "hidden" : "";
     return () => {
-      document.body.style.overflow = "unset";
+      root.style.overflow = "";
     };
   }, [mobileMenuOpen]);
 
   return (
-    <header className="header">
+    <header className={`header ${mobileMenuOpen ? "menu-open" : ""}`}>
       <div className="logo">
         <Link to="/">
           <img src={logo} alt="Midgard Tattoo" />
@@ -107,7 +104,8 @@ export default function Header() {
       <button
         className={`hamburger ${mobileMenuOpen ? "open" : ""}`}
         onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        aria-label="Toggle menu"
+        aria-label={mobileMenuOpen ? "Menü schließen" : "Menü öffnen"}
+        aria-expanded={mobileMenuOpen}
       >
         <span></span>
         <span></span>

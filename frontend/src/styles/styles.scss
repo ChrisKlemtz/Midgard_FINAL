@@ -36,17 +36,19 @@ body,
   scrollbar-width: none !important;  /* Firefox */
 }
 
+/* Das Browserfenster selbst scrollt (nicht body/#root), damit auf dem Handy
+   Adressleiste, "Tippen auf Statusleiste" und Scroll-Position normal funktionieren.
+   overflow-x: clip schneidet seitlichen Überstand ab, ohne einen eigenen
+   Scrollbereich zu erzeugen. */
 html {
-  height: 100%;
   width: 100%;
-  overflow-x: hidden !important;
-  overflow-y: scroll !important;
+  overflow-x: clip;
 }
 
 body,#root {
-  height: 100%;
   width: 100%;
-  overflow-x: hidden !important;
+  min-height: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -173,7 +175,7 @@ a { color: inherit; text-decoration: none; }
 .offers-carousel-stack {
   position: relative;
   width: 100%;
-  padding: 3rem 0 5rem;
+  padding: 0;
   overflow: hidden;
 }
 
@@ -297,6 +299,14 @@ a { color: inherit; text-decoration: none; }
   padding: 2rem 0;
   text-align:center;
   background: linear-gradient(180deg, rgba(0,0,0,0.2), rgba(0,0,0,0.6));
+
+  /* ausreichend große Tippfläche für Footer-Links */
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 0 0.5rem;
+  }
 }
 
 /* ========================================
@@ -334,13 +344,19 @@ a { color: inherit; text-decoration: none; }
   }
 }
 
-/* Hamburger Button - nur auf Mobile/Tablet sichtbar */
+/* Offenes Menü liegt über allem (auch über Cookie-Banner und Nach-oben-Button) */
+.header.menu-open {
+  z-index: 10000;
+}
+
+/* Hamburger Button - nur auf Mobile/Tablet sichtbar.
+   44x44 px Tippfläche, Striche mittig, damit das X nie angeschnitten wird. */
 .hamburger {
   display: none;
-  flex-direction: column;
-  justify-content: space-between;
-  width: 28px;
-  height: 22px;
+  position: relative;
+  width: 44px;
+  height: 44px;
+  margin-right: -8px;
   background: transparent;
   border: none;
   cursor: pointer;
@@ -348,23 +364,29 @@ a { color: inherit; text-decoration: none; }
   z-index: 60;
 
   span {
-    width: 100%;
-    height: 3px;
+    position: absolute;
+    left: 10px;
+    width: 24px;
+    height: 2px;
     background: #fff;
     border-radius: 2px;
-    transition: all 0.3s ease;
+    transition: transform 0.3s ease, opacity 0.2s ease;
     transform-origin: center;
+
+    &:nth-child(1) { top: 14px; }
+    &:nth-child(2) { top: 21px; }
+    &:nth-child(3) { top: 28px; }
   }
 
   &.open {
     span:nth-child(1) {
-      transform: translateY(9.5px) rotate(45deg);
+      transform: translateY(7px) rotate(45deg);
     }
     span:nth-child(2) {
       opacity: 0;
     }
     span:nth-child(3) {
-      transform: translateY(-9.5px) rotate(-45deg);
+      transform: translateY(-7px) rotate(-45deg);
     }
   }
 }
@@ -444,7 +466,7 @@ a { color: inherit; text-decoration: none; }
   }
 
   .hamburger {
-    display: flex;
+    display: block;
   }
 
   .container {

@@ -646,7 +646,7 @@
 
 /* Prevent Horizontal Scroll */
 body {
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Touch-Friendly Buttons */
