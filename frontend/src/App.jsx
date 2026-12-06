@@ -14,6 +14,7 @@ import CookieBanner from "./components/CookieBanner";
 import AdminGate from "./components/AdminGate";
 import BackToTop from "./components/BackToTop";
 import "./styles/theme.css";
+import { MotionConfig } from "framer-motion";
 
 export default function App() {
   const [contactOpen, setContactOpen] = useState(false);
@@ -79,8 +80,9 @@ export default function App() {
   }, [location.pathname, location.key]);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="app">
-      <Header onOpenContact={() => setContactOpen(true)} />
+      <Header />
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/galerie" element={<GaleriePage />} />
@@ -97,5 +99,6 @@ export default function App() {
       <CookieBanner />
       <BackToTop />
     </div>
+    </MotionConfig>
   );
 }

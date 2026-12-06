@@ -61,7 +61,7 @@ export default function CookieBanner() {
         }}
       >
         <h3 style={{ marginBottom: 12, fontSize: 18, fontWeight: 700 }}>
-          🍪 Cookie-Einstellungen
+          Cookie-Einstellungen
         </h3>
         <div
           style={{

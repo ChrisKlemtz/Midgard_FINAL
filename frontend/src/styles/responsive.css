@@ -21,7 +21,8 @@
 
 /* Responsive Padding & Margins */
 @media (max-width: 768px) {
-  section {
+  /* gilt nur für noch nicht überarbeitete Seiten */
+  section:not(.section):not(.home-hero) {
     padding: 60px 16px !important;
   }
 
@@ -35,7 +36,8 @@
 }
 
 @media (max-width: 480px) {
-  section {
+  /* gilt nur für noch nicht überarbeitete Seiten */
+  section:not(.section):not(.home-hero) {
     padding: 40px 12px !important;
   }
 
@@ -50,19 +52,19 @@
 
 /* Responsive Typography */
 @media (max-width: 768px) {
-  h1 {
+  h1:not(.home-page *):not(.site-footer *):not(.header *) {
     font-size: clamp(1.75rem, 6vw, 2.5rem) !important;
   }
 
-  h2 {
+  h2:not(.home-page *):not(.site-footer *):not(.header *) {
     font-size: clamp(1.5rem, 5vw, 2rem) !important;
   }
 
-  h3 {
+  h3:not(.home-page *):not(.site-footer *):not(.header *) {
     font-size: clamp(1.25rem, 4vw, 1.5rem) !important;
   }
 
-  p {
+  p:not(.home-page *):not(.site-footer *):not(.header *) {
     font-size: clamp(0.9rem, 2.5vw, 1rem) !important;
   }
 }
@@ -104,7 +106,7 @@
   }
 
   /* Buttons in flex containers */
-  [style*="display: flex"] .btn {
+  [style*="display: flex"] .btn:not(.home-page *):not(.site-footer *):not(.header *) {
     width: 100%;
     text-align: center;
   }
@@ -368,8 +370,8 @@
 
 /* WhatsApp & Contact Buttons */
 @media (max-width: 640px) {
-  a.btn[href*="wa.me"],
-  button.btn {
+  a.btn[href*="wa.me"]:not(.home-page *):not(.site-footer *):not(.header *),
+  button.btn:not(.home-page *):not(.site-footer *):not(.header *) {
     font-size: 0.95rem !important;
     padding: 12px 24px !important;
   }
@@ -701,20 +703,20 @@ body {
     font-size: 0.95rem !important;
   }
 
-  h1 {
+  h1:not(.home-page *):not(.site-footer *):not(.header *) {
     font-size: clamp(1.25rem, 8vw, 2rem) !important;
   }
 
-  h2 {
+  h2:not(.home-page *):not(.site-footer *):not(.header *) {
     font-size: clamp(1.15rem, 6vw, 1.75rem) !important;
   }
 
-  .btn {
+  .btn:not(.home-page *):not(.site-footer *):not(.header *) {
     font-size: 0.8rem !important;
     padding: 0.4rem 0.7rem !important;
   }
 
-  section {
+  section:not(.section):not(.home-hero) {
     padding: 30px 10px !important;
   }
 }

@@ -281,7 +281,7 @@ export default function AboutTeam() {
           style={{
             marginTop: 60,
             padding: 5,
-            background: "linear-gradient(135deg, #4a90e2 0%, #1e3a8a 25%, #60a5fa 50%, #1e3a8a 75%, #4a90e2 100%)",
+            background: "#c9a45c",
             backgroundSize: "200% 200%",
             animation: "goldShimmer 3s linear infinite",
             borderRadius: 16,
@@ -302,7 +302,7 @@ export default function AboutTeam() {
             }}
           >
             <h3 style={{ fontSize: 24, marginBottom: 15 }}>
-              💎 Piercing-Service
+              Piercing-Service
             </h3>
             <p style={{ color: "#ccc", lineHeight: 1.7, fontSize: 15 }}>
               Professionelles Piercing auf Anfrage! Wir arbeiten mit erfahrenen
@@ -371,7 +371,7 @@ export default function AboutTeam() {
                   <h3 style={{ fontSize: 28, marginBottom: 5 }}>Olli</h3>
                   <p
                     style={{
-                      color: "#4a90e2",
+                      color: "#c9a45c",
                       fontWeight: 700,
                       fontSize: 14,
                       textTransform: "uppercase",
@@ -384,7 +384,7 @@ export default function AboutTeam() {
                 <div
                   style={{
                     fontSize: 24,
-                    color: "#4a90e2",
+                    color: "#c9a45c",
                     transform: expandedOlli ? "rotate(180deg)" : "rotate(0deg)",
                     transition: "transform 0.3s ease",
                   }}
@@ -420,7 +420,7 @@ export default function AboutTeam() {
                       fontSize: 14,
                       fontWeight: 700,
                       marginBottom: 10,
-                      color: "#4a90e2",
+                      color: "#c9a45c",
                       textTransform: "uppercase",
                     }}
                   >
@@ -466,7 +466,7 @@ export default function AboutTeam() {
                 <span style={{ fontSize: 13, color: "#999" }}>📸 Instagram: </span>
                 <span
                   style={{
-                    color: "#4a90e2",
+                    color: "#c9a45c",
                     fontWeight: 600,
                     fontSize: 13,
                   }}

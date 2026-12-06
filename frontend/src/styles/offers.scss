@@ -1,0 +1,148 @@
+/* =====================================================================
+   LEISTUNGEN
+   ===================================================================== */
+
+.offers-section {
+  .offer-filter {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-bottom: 36px;
+  }
+
+  .offer-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+
+  .offer-card {
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 28px;
+    background: var(--c-surface);
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius-lg);
+    transition: border-color 250ms ease, background-color 250ms ease, transform 250ms var(--ease-out);
+
+    &:hover {
+      border-color: var(--c-line-strong);
+      background: var(--c-surface-2);
+      transform: translateY(-3px);
+    }
+
+    h3 { font-size: 24px; }
+    p {
+      color: var(--c-muted);
+      font-size: 15px;
+      line-height: 1.65;
+      flex: 1;
+    }
+  }
+
+  .offer-icon { margin-bottom: 8px; }
+
+  .offer-image {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: var(--radius);
+    margin-bottom: 8px;
+  }
+
+  .offer-category {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--c-gold);
+  }
+
+  .offer-cta {
+    margin-top: 8px;
+    min-height: 44px;
+    padding: 0 18px;
+    font-size: 14px;
+  }
+
+  .offer-note {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    max-width: 820px;
+    margin: 48px auto 0;
+    padding: 28px 32px;
+    border: 1px solid var(--c-line);
+    border-left: 3px solid var(--c-gold);
+    border-radius: var(--radius);
+    background: var(--c-wine);
+
+    h3 { font-size: 22px; margin-bottom: 6px; }
+    p { color: var(--c-text); font-size: 15px; line-height: 1.7; }
+  }
+
+  /* Karussell auf Handy/Tablet */
+  .carousel-stack-container { height: 440px; }
+  .carousel-card .offer-card { min-height: 380px; }
+  .carousel-card .offer-card:hover { transform: none; }
+
+  .carousel-btn {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--c-line-strong);
+    background: rgba(12, 11, 10, 0.85);
+    color: var(--c-gold);
+    font-size: 0;
+
+    &:hover { background: var(--c-wine); transform: translateY(-50%); }
+    &:active { transform: translateY(-50%) scale(0.95); }
+  }
+  .carousel-btn-prev { left: 0; }
+  .carousel-btn-next { right: 0; }
+}
+
+/* Filter-Chips (auch an anderen Stellen nutzbar) */
+.chip {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 999px;
+  border: 1px solid var(--c-line-strong);
+  background: transparent;
+  color: var(--c-text);
+  font: 500 14px/1 var(--font-body);
+  cursor: pointer;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+
+  &:hover { border-color: var(--c-gold); color: var(--c-bone); }
+  &.active {
+    background: var(--c-gold);
+    border-color: var(--c-gold);
+    color: #14110d;
+  }
+}
+
+@media (max-width: 1024px) {
+  .offers-section .offer-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 640px) {
+  .offers-section {
+    .carousel-stack-container { height: 420px; }
+    .carousel-card .offer-card { min-height: 360px; padding: 24px; }
+    .offer-note {
+      flex-direction: column;
+      gap: 14px;
+      padding: 24px;
+      margin-top: 28px;
+    }
+  }
+}
