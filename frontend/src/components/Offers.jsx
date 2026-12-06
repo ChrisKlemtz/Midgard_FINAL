@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React, { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import axios from "axios";
 import { fadeInUp, staggerContainer, staggerItem, viewportConfig } from "../utils/animations";
 
@@ -101,17 +101,45 @@ export default function Offers() {
   const displayOffers =
     filteredOffers.length > 0 ? filteredOffers : defaultOffers;
 
-  const [direction, setDirection] = useState(0);
+  // currentSlide ist eine fortlaufende Position (kann beliebig groß/negativ werden).
+  // So weiß jede Karte immer, ob sie links oder rechts liegt, und das Karussell
+  // dreht sich ohne Rücksprung stets in die geklickte Richtung.
+  const nextSlide = () => setCurrentSlide((prev) => prev + 1);
+  const prevSlide = () => setCurrentSlide((prev) => prev - 1);
 
-  const nextSlide = () => {
-    setDirection(1);
-    setCurrentSlide((prev) => (prev + 1) % displayOffers.length);
+  const offerAt = (pos) => {
+    const n = displayOffers.length;
+    return displayOffers[((pos % n) + n) % n];
   };
 
-  const prevSlide = () => {
-    setDirection(-1);
-    setCurrentSlide((prev) => (prev - 1 + displayOffers.length) % displayOffers.length);
+  // Wischgesten auf dem Handy
+  const touchStartX = useRef(null);
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches[0].clientX;
   };
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null) return;
+    const dx = e.changedTouches[0].clientX - touchStartX.current;
+    touchStartX.current = null;
+    if (dx < -50) nextSlide();
+    else if (dx > 50) prevSlide();
+  };
+
+  // Karten von Position -2 bis +2 rendern; ±2 sind unsichtbar und dienen als
+  // "Warteposition", damit neue Karten von außen hereingleiten.
+  const SIDE_OFFSET = 180;
+  const slotStyle = (offset) => {
+    const abs = Math.abs(offset);
+    return {
+      opacity: abs === 0 ? 1 : abs === 1 ? 0.3 : 0,
+      scale: abs === 0 ? 1 : 0.75,
+      x: "-50%",
+      y: "-50%",
+      translateX: offset * SIDE_OFFSET,
+      zIndex: 5 - abs * 2,
+    };
+  };
+  const visibleRange = displayOffers.length > 1 ? [-2, -1, 0, 1, 2] : [0];
 
   const renderOfferCard = (offer) => (
     <motion.div
@@ -342,117 +370,30 @@ export default function Offers() {
         {/* Mobile/Tablet: Carousel */}
         {isMobile && displayOffers.length > 0 && (
           <div className="offers-carousel-stack">
-            <div className="carousel-stack-container">
-              <AnimatePresence initial={false} custom={direction}>
-                {/* Previous card (background left) */}
-                <motion.div
-                  key={`prev-${currentSlide}`}
-                  custom={direction}
-                  className="carousel-card carousel-card-prev"
-                  initial={(custom) => ({
-                    opacity: custom > 0 ? 0.3 : 0,
-                    scale: custom > 0 ? 0.75 : 1,
-                    x: "-50%",
-                    y: "-50%",
-                    translateX: custom > 0 ? -180 : 180,
-                    zIndex: 1
-                  })}
-                  animate={{
-                    opacity: 0.3,
-                    scale: 0.75,
-                    x: "-50%",
-                    y: "-50%",
-                    translateX: -180,
-                    zIndex: 1
-                  }}
-                  exit={(custom) => ({
-                    opacity: 0,
-                    scale: custom > 0 ? 1 : 0.75,
-                    x: "-50%",
-                    y: "-50%",
-                    translateX: custom > 0 ? -360 : 0,
-                    zIndex: 1
-                  })}
-                  transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1] }}
-                >
-                  {renderOfferCard(
-                    displayOffers[
-                      (currentSlide - 1 + displayOffers.length) %
-                        displayOffers.length
-                    ]
-                  )}
-                </motion.div>
-
-                {/* Current card (center) */}
-                <motion.div
-                  key={`current-${currentSlide}`}
-                  custom={direction}
-                  className="carousel-card carousel-card-current"
-                  initial={(custom) => ({
-                    opacity: 0.3,
-                    scale: 0.75,
-                    x: "-50%",
-                    y: "-50%",
-                    translateX: custom > 0 ? 180 : -180,
-                    zIndex: 3
-                  })}
-                  animate={{
-                    opacity: 1,
-                    scale: 1,
-                    x: "-50%",
-                    y: "-50%",
-                    translateX: 0,
-                    zIndex: 5
-                  }}
-                  exit={(custom) => ({
-                    opacity: 0.3,
-                    scale: 0.75,
-                    x: "-50%",
-                    y: "-50%",
-                    translateX: custom > 0 ? -180 : 180,
-                    zIndex: 3
-                  })}
-                  transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1] }}
-                >
-                  {renderOfferCard(displayOffers[currentSlide])}
-                </motion.div>
-
-                {/* Next card (background right) */}
-                <motion.div
-                  key={`next-${currentSlide}`}
-                  custom={direction}
-                  className="carousel-card carousel-card-next"
-                  initial={(custom) => ({
-                    opacity: custom > 0 ? 0 : 0.3,
-                    scale: custom > 0 ? 1 : 0.75,
-                    x: "-50%",
-                    y: "-50%",
-                    translateX: custom > 0 ? 0 : 360,
-                    zIndex: 1
-                  })}
-                  animate={{
-                    opacity: 0.3,
-                    scale: 0.75,
-                    x: "-50%",
-                    y: "-50%",
-                    translateX: 180,
-                    zIndex: 1
-                  }}
-                  exit={(custom) => ({
-                    opacity: 0,
-                    scale: custom > 0 ? 0.75 : 1,
-                    x: "-50%",
-                    y: "-50%",
-                    translateX: custom > 0 ? 180 : 360,
-                    zIndex: 1
-                  })}
-                  transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1] }}
-                >
-                  {renderOfferCard(
-                    displayOffers[(currentSlide + 1) % displayOffers.length]
-                  )}
-                </motion.div>
-              </AnimatePresence>
+            <div
+              className="carousel-stack-container"
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+            >
+              {visibleRange.map((offset) => {
+                const pos = currentSlide + offset;
+                return (
+                  <motion.div
+                    // Der Schlüssel ist die feste Position im Karussell:
+                    // dieselbe Karte bleibt erhalten und gleitet nur weiter.
+                    key={pos}
+                    className={`carousel-card ${
+                      offset === 0 ? "carousel-card-current" : "carousel-card-prev"
+                    }`}
+                    initial={false}
+                    animate={slotStyle(offset)}
+                    transition={{ duration: 0.6, ease: [0.32, 0.72, 0, 1] }}
+                    aria-hidden={offset !== 0}
+                  >
+                    {renderOfferCard(offerAt(pos))}
+                  </motion.div>
+                );
+              })}
             </div>
 
             {/* Navigation Buttons */}
