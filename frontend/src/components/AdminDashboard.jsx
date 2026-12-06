@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 
 export default function AdminDashboard() {
-  const [activeTab, setActiveTab] = useState("gallery");
+  const [activeTab, setActiveTab] = useState("contacts");
 
   // Gallery State
   const [images, setImages] = useState([]);
@@ -54,7 +54,29 @@ export default function AdminDashboard() {
     category: "Tattoo",
   });
 
+  // Kontaktanfragen
+  const [contacts, setContacts] = useState([]);
+
   const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:4000/api";
+
+  async function toggleContactDone(contact) {
+    try {
+      await axios.put(`${apiUrl}/admin/contacts/${contact._id}`, { done: !contact.done });
+      loadData();
+    } catch (error) {
+      console.error("Fehler beim Aktualisieren:", error);
+    }
+  }
+
+  async function deleteContact(id) {
+    if (!window.confirm("Anfrage wirklich löschen?")) return;
+    try {
+      await axios.delete(`${apiUrl}/admin/contacts/${id}`);
+      loadData();
+    } catch (error) {
+      console.error("Fehler beim Löschen:", error);
+    }
+  }
 
   useEffect(() => {
     loadData();
@@ -65,19 +87,22 @@ export default function AdminDashboard() {
     try {
       if (activeTab === "gallery") {
         const res = await axios.get(`${apiUrl}/gallery`);
-        setImages(res.data);
+        setImages(Array.isArray(res.data) ? res.data : []);
       } else if (activeTab === "faq") {
         const res = await axios.get(`${apiUrl}/faqs`);
-        setFaqs(res.data);
+        setFaqs(Array.isArray(res.data) ? res.data : []);
       } else if (activeTab === "events") {
         const res = await axios.get(`${apiUrl}/events`);
-        setEvents(res.data);
+        setEvents(Array.isArray(res.data) ? res.data : []);
       } else if (activeTab === "certificates") {
         const res = await axios.get(`${apiUrl}/certificates`);
-        setCertificates(res.data);
+        setCertificates(Array.isArray(res.data) ? res.data : []);
       } else if (activeTab === "offers") {
         const res = await axios.get(`${apiUrl}/offers`);
-        setOffers(res.data);
+        setOffers(Array.isArray(res.data) ? res.data : []);
+      } else if (activeTab === "contacts") {
+        const res = await axios.get(`${apiUrl}/admin/contacts`);
+        setContacts(Array.isArray(res.data) ? res.data : []);
       }
     } catch (error) {
       console.error("Fehler beim Laden:", error);
@@ -417,7 +442,7 @@ export default function AdminDashboard() {
             flexWrap: "wrap",
           }}
         >
-          {["gallery", "events", "certificates", "faq", "offers"].map((tab) => (
+          {["contacts", "gallery", "events", "certificates", "faq", "offers"].map((tab) => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
@@ -436,7 +461,9 @@ export default function AdminDashboard() {
                 textTransform: "capitalize",
               }}
             >
-              {tab === "gallery"
+              {tab === "contacts"
+                ? "Anfragen"
+                : tab === "gallery"
                 ? "Galerie"
                 : tab === "events"
                 ? "Events"
@@ -448,6 +475,61 @@ export default function AdminDashboard() {
             </button>
           ))}
         </div>
+
+        {/* KONTAKTANFRAGEN TAB */}
+        {activeTab === "contacts" && (
+          <div>
+            <h2 style={{ marginBottom: 30, fontSize: 32, color: "#c8a05d" }}>
+              Kontaktanfragen ({contacts.filter((c) => !c.done).length} offen)
+            </h2>
+            {contacts.length === 0 && (
+              <p style={{ color: "#999" }}>Noch keine Anfragen.</p>
+            )}
+            <div style={{ display: "grid", gap: 16 }}>
+              {contacts.map((c) => (
+                <div
+                  key={c._id}
+                  style={{
+                    background: "#1b1816",
+                    border: "1px solid " + (c.done ? "#333" : "#d4af37"),
+                    borderRadius: 12,
+                    padding: 20,
+                    opacity: c.done ? 0.6 : 1,
+                  }}
+                >
+                  <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
+                    <strong style={{ fontSize: 18 }}>{c.name}</strong>
+                    <span style={{ color: "#999" }}>
+                      {new Date(c.createdAt).toLocaleString("de-DE")}
+                    </span>
+                  </div>
+                  <p style={{ color: "#ccc", lineHeight: 1.6, whiteSpace: "pre-wrap", marginBottom: 12 }}>
+                    {c.message}
+                  </p>
+                  {c.fileUrl && (
+                    <a href={c.fileUrl} target="_blank" rel="noopener noreferrer" style={{ color: "#d4af37", display: "inline-block", marginBottom: 12 }}>
+                      Angehängte Datei ansehen
+                    </a>
+                  )}
+                  <div style={{ display: "flex", gap: 10 }}>
+                    <button
+                      onClick={() => toggleContactDone(c)}
+                      style={{ padding: "8px 16px", background: "#2a2522", color: "#fff", border: "1px solid #444", borderRadius: 6, cursor: "pointer" }}
+                    >
+                      {c.done ? "Wieder öffnen" : "Erledigt"}
+                    </button>
+                    <button
+                      onClick={() => deleteContact(c._id)}
+                      style={{ padding: "8px 16px", background: "#5a1a1a", color: "#fff", border: "none", borderRadius: 6, cursor: "pointer" }}
+                    >
+                      Löschen
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* GALLERY TAB */}
         {activeTab === "gallery" && (

@@ -1,14 +1,27 @@
-// createAdmin.js (nur einmal ausführen)
-require('dotenv').config();
-const mongoose = require('mongoose');
-const Admin = require('./models/Admin');
-const bcrypt = require('bcryptjs');
+// Legt einen Admin an oder setzt sein Passwort neu.
+// Aufruf: node createAdmin.js <benutzername> <passwort>
+require("dotenv").config();
+const mongoose = require("mongoose");
+const bcrypt = require("bcryptjs");
+const Admin = require("./models/Admin");
 
-(async ()=> {
+(async () => {
+  const [username, password] = process.argv.slice(2);
+  if (!username || !password || password.length < 10) {
+    console.error("Aufruf: node createAdmin.js <benutzername> <passwort (mind. 10 Zeichen)>");
+    process.exit(1);
+  }
+
   await mongoose.connect(process.env.MONGODB_URI);
-  const pwHash = await bcrypt.hash("deinSicheresPasswort", 12);
-  const a = new Admin({ username: "admin", passwordHash: pwHash });
-  await a.save();
-  console.log("Admin created");
-  process.exit(0);
-})();
+  const passwordHash = await bcrypt.hash(password, 12);
+  await Admin.findOneAndUpdate(
+    { username },
+    { username, passwordHash },
+    { upsert: true, new: true }
+  );
+  console.log(`Admin "${username}" gespeichert.`);
+  await mongoose.disconnect();
+})().catch((err) => {
+  console.error(err.message);
+  process.exit(1);
+});

@@ -66,7 +66,7 @@ export default function ContactModal({ open, onClose }) {
       onClose();
     } catch (err) {
       console.error(err);
-      alert("Fehler beim Senden.");
+      alert(err.response?.data?.message || "Fehler beim Senden. Bitte später erneut versuchen.");
     } finally {
       setLoading(false);
     }
