@@ -13,7 +13,7 @@ export default function FAQAccordion() {
   async function loadFaqs() {
     try {
       const res = await axios.get(import.meta.env.VITE_API_URL + "/faqs");
-      setFaqs(res.data);
+      setFaqs(Array.isArray(res.data) ? res.data : []);
     } catch (error) {
       console.error("Fehler beim Laden der FAQs:", error);
     }

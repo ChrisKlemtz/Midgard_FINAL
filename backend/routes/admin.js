@@ -7,6 +7,8 @@ const FAQ = require("../models/FAQ");
 const Event = require("../models/Event");
 const Offer = require("../models/Offer");
 const Certificate = require("../models/Certificate");
+const ContactRequest = require("../models/ContactRequest");
+const cloudinary = require("../config/cloudinary");
 
 // ============ GALLERY MANAGEMENT ============
 router.get("/galleries", auth, async (req, res) => {
@@ -206,6 +208,41 @@ router.delete("/certificates/:id", auth, async (req, res) => {
   try {
     await Certificate.findByIdAndDelete(req.params.id);
     res.json({ message: "Zertifikat gelöscht" });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// ============ KONTAKTANFRAGEN ============
+router.get("/contacts", auth, async (req, res) => {
+  try {
+    const requests = await ContactRequest.find().sort({ createdAt: -1 }).limit(500);
+    res.json(requests);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.put("/contacts/:id", auth, async (req, res) => {
+  try {
+    const request = await ContactRequest.findByIdAndUpdate(
+      req.params.id,
+      { done: !!req.body.done },
+      { new: true }
+    );
+    res.json(request);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+router.delete("/contacts/:id", auth, async (req, res) => {
+  try {
+    const request = await ContactRequest.findByIdAndDelete(req.params.id);
+    if (request?.cloudinaryId) {
+      await cloudinary.uploader.destroy(request.cloudinaryId).catch(() => {});
+    }
+    res.json({ message: "Anfrage gelöscht" });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

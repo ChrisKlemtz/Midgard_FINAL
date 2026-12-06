@@ -48,7 +48,7 @@ export default function Certificates() {
       const res = await axios.get(
         import.meta.env.VITE_API_URL + "/certificates"
       );
-      setCertificates(res.data);
+      setCertificates(Array.isArray(res.data) ? res.data : []);
     } catch (error) {
       console.error("Fehler beim Laden der Zertifikate:", error);
     } finally {

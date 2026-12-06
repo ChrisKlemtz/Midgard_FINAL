@@ -11,7 +11,7 @@ import Certificates from "./pages/Certificates";
 import Impressum from "./pages/Impressum";
 import ContactModal from "./components/ContactModal";
 import CookieBanner from "./components/CookieBanner";
-import AdminDashboard from "./components/AdminDashboard";
+import AdminGate from "./components/AdminGate";
 import BackToTop from "./components/BackToTop";
 import "./styles/theme.css";
 
@@ -89,7 +89,7 @@ export default function App() {
         <Route path="/faq" element={<FAQPage />} />
         <Route path="/certificates" element={<Certificates />} />
         <Route path="/impressum" element={<Impressum />} />
-        <Route path="/admin" element={<AdminDashboard />} />
+        <Route path="/admin" element={<AdminGate />} />
       </Routes>
 
       <Footer />

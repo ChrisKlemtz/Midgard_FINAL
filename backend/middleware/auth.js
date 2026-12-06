@@ -1,23 +1,18 @@
 const jwt = require("jsonwebtoken");
 
-module.exports = function (req, res, next) {
-  // Vorerst KEIN Auth - später implementieren
-  // Für jetzt einfach durchlassen
-  next();
+// PrÃ¼ft das JWT aus dem Authorization-Header ("Bearer <token>").
+module.exports = function auth(req, res, next) {
+  const header = req.header("Authorization") || "";
+  const token = header.startsWith("Bearer ") ? header.slice(7) : null;
 
-  /*
-  // Später aktivieren:
-  const token = req.header("Authorization")?.replace("Bearer ", "");
   if (!token) {
-    return res.status(401).json({ message: "Kein Token, Zugriff verweigert" });
+    return res.status(401).json({ message: "Nicht angemeldet" });
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
+    req.user = jwt.verify(token, process.env.JWT_SECRET);
     next();
   } catch (err) {
-    res.status(401).json({ message: "Token ungültig" });
+    res.status(401).json({ message: "Sitzung abgelaufen, bitte neu anmelden" });
   }
-  */
 };

@@ -18,7 +18,7 @@ export default function Gallery() {
       try {
         const apiUrl = import.meta.env.VITE_API_URL || "http://localhost:4000/api";
         const res = await axios.get(apiUrl + "/gallery");
-        setImages(res.data);
+        setImages(Array.isArray(res.data) ? res.data : []);
       } catch (e) {
         console.error("Galerie laden Fehler:", e);
       }

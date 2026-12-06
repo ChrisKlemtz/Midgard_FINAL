@@ -31,7 +31,7 @@ export default function Offers() {
   async function loadOffers() {
     try {
       const res = await axios.get(import.meta.env.VITE_API_URL + "/offers");
-      setOffers(res.data);
+      setOffers(Array.isArray(res.data) ? res.data : []);
     } catch (error) {
       console.error("Fehler beim Laden der Angebote:", error);
     }

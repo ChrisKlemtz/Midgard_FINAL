@@ -1,46 +1,54 @@
 const express = require("express");
 const router = express.Router();
-const upload = require("../middleware/upload");
-const fetch = require("node-fetch");
-const path = require("path");
 const fs = require("fs");
+const upload = require("../middleware/upload");
+const cloudinary = require("../config/cloudinary");
+const ContactRequest = require("../models/ContactRequest");
 
-const TWILIO_ENABLED = !!(process.env.TWILIO_ACCOUNT_SID && process.env.TWILIO_AUTH_TOKEN);
-
-if (TWILIO_ENABLED) {
-  var twilioClient = require("twilio")(process.env.TWILIO_ACCOUNT_SID, process.env.TWILIO_AUTH_TOKEN);
+// Einfaches Rate-Limit pro IP: max. 5 Anfragen pro 10 Minuten
+const WINDOW_MS = 10 * 60 * 1000;
+const MAX_REQUESTS = 5;
+const hits = new Map();
+function rateLimit(req, res, next) {
+  const now = Date.now();
+  const ip = req.headers["x-forwarded-for"]?.split(",")[0].trim() || req.ip;
+  const recent = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
+  if (recent.length >= MAX_REQUESTS) {
+    return res.status(429).json({ message: "Zu viele Anfragen, bitte später erneut versuchen." });
+  }
+  recent.push(now);
+  hits.set(ip, recent);
+  next();
 }
 
 // POST /api/contact/send
-router.post("/send", upload.single("file"), async (req,res) => {
+// Speichert die Anfrage in der Datenbank (sichtbar im Admin-Bereich unter "Anfragen").
+router.post("/send", rateLimit, upload.single("file"), async (req, res) => {
+  const file = req.file;
   try {
-    const { name, message } = req.body;
-    const file = req.file; // optional
-    const studioNumber = process.env.WHATSAPP_NUMBER;
-
-    const text = `Neue Anfrage von ${name}: ${message}`;
-
-    if (TWILIO_ENABLED) {
-      // Beispiel: sendet Text via Twilio Whatsapp
-      const mediaUrl = file ? `${req.protocol}://${req.get("host")}/uploads/${file.filename}` : undefined;
-      const params = {
-        from: process.env.TWILIO_WHATSAPP_FROM,
-        to: `whatsapp:${studioNumber}`,
-        body: text,
-      };
-      if (mediaUrl) params.mediaUrl = [mediaUrl];
-
-      await twilioClient.messages.create(params);
-      return res.json({ ok: true });
-    } else {
-      // Fallback: speichere Nachricht und gib wa.me link zurück (Frontend zeigt trotzdem kurzes Feedback)
-      // Optional: Du könntest hier eine E-Mail senden.
-      console.log("WhatsApp Fallback - speichere Anfrage lokal:", { name, message, file: file && file.filename });
-      return res.json({ ok: true });
+    const name = String(req.body.name || "").trim();
+    const message = String(req.body.message || "").trim();
+    if (name.length < 2 || message.length < 10) {
+      return res.status(400).json({ message: "Name oder Nachricht fehlt." });
     }
+
+    let fileUrl, cloudinaryId;
+    if (file) {
+      const result = await cloudinary.uploader.upload(file.path, {
+        folder: "midgard/anfragen",
+        resource_type: "auto",
+      });
+      fileUrl = result.secure_url;
+      cloudinaryId = result.public_id;
+    }
+
+    await ContactRequest.create({ name, message, fileUrl, cloudinaryId });
+    res.json({ ok: true });
   } catch (e) {
-    console.error(e);
-    res.status(500).json({ error: e.message });
+    console.error("Kontaktanfrage fehlgeschlagen:", e);
+    res.status(500).json({ message: "Anfrage konnte nicht gespeichert werden." });
+  } finally {
+    if (file) fs.promises.unlink(file.path).catch(() => {});
   }
 });
 

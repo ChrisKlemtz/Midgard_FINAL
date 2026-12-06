@@ -16,7 +16,7 @@ export default function EventsPage() {
   async function loadEvents() {
     try {
       const res = await axios.get(import.meta.env.VITE_API_URL + "/events");
-      setEvents(res.data);
+      setEvents(Array.isArray(res.data) ? res.data : []);
     } catch (error) {
       console.error("Fehler beim Laden der Events:", error);
     } finally {
